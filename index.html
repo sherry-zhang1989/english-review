@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>译林四上复习站</title>
+  <style>
+    :root {
+      --green: #0f5b45;
+      --green-dark: #083d2f;
+      --green-light: #e7f2e8;
+      --yellow: #e8f36b;
+      --cream: #f7f4df;
+      --white: #fffdf6;
+      --text: #17352b;
+      --muted: #6d8178;
+      --border: #d9e3d7;
+      --red: #b44535;
+      --shadow: 0 12px 30px rgba(15, 91, 69, .12);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)),
+        repeating-linear-gradient(0deg, transparent 0 28px, rgba(15,91,69,.05) 28px 29px),
+        var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app { max-width: 560px; margin: 0 auto; padding: 18px 16px 100px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 900; color: var(--green-dark); }
+    .logo { width: 42px; height: 42px; border-radius: 13px; background: var(--green); color: white; display: grid; place-items: center; font-size: 22px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.18); }
+    .badge { background: var(--green); color: white; border-radius: 12px; padding: 7px 11px; font-weight: 800; font-size: 14px; }
+
+    .hero { background: var(--green); color: white; border-radius: 30px; padding: 30px 22px 26px; position: relative; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgba(255,255,255,.08); }
+    .hero h1 { margin: 0; font-size: clamp(34px, 9vw, 52px); line-height: 1.1; letter-spacing: 1px; font-weight: 1000; }
+    .hero .underline { width: 72%; height: 8px; margin-top: 12px; border-radius: 99px; background: var(--yellow); transform: rotate(-1deg); }
+
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .today-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .day-title { font-size: 28px; font-weight: 1000; color: var(--green-dark); }
+    .unit-title { margin-top: 4px; font-weight: 800; color: var(--green); }
+    .done-tag { flex-shrink: 0; background: var(--yellow); color: var(--green-dark); border: 2px solid var(--green-dark); border-radius: 14px; padding: 8px 12px; font-weight: 900; transform: rotate(2deg); }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--green-light); border-radius: 18px; padding: 15px 14px; margin-top: 12px; cursor: pointer; transition: transform .15s; }
+    .row:active { transform: scale(.985); }
+    .row-label { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 900; color: var(--green-dark); }
+    .row-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--green); color: white; display: grid; place-items: center; font-weight: 900; }
+    .row-value { text-align: right; font-size: 20px; font-weight: 1000; color: var(--green-dark); }
+
+    .big-btn { width: 100%; border: 0; border-radius: 18px; background: var(--green-dark); color: white; padding: 16px; font-size: 22px; font-weight: 1000; cursor: pointer; box-shadow: 0 8px 0 #05291f; }
+    .big-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #05291f; }
+    .secondary-btn { border: 0; background: var(--green); color: white; border-radius: 14px; padding: 11px 15px; font-weight: 900; cursor: pointer; }
+    .ghost-btn { border: 2px solid var(--green); background: white; color: var(--green); border-radius: 14px; padding: 10px 14px; font-weight: 900; cursor: pointer; }
+
+    .page-title { font-size: 34px; line-height: 1.15; margin: 4px 0 18px; color: var(--green-dark); font-weight: 1000; }
+    .muted { color: var(--muted); line-height: 1.65; }
+    .progress-wrap { height: 10px; background: #e1e9df; border-radius: 99px; overflow: hidden; margin: 12px 0 18px; }
+    .progress-bar { height: 100%; width: 0; background: var(--green); border-radius: 99px; transition: width .3s; }
+
+    .day-item { border-top: 1px solid var(--border); padding: 18px 0; }
+    .day-item:first-of-type { border-top: 0; }
+    .day-main { display: flex; gap: 13px; align-items: flex-start; }
+    .check { width: 30px; height: 30px; border: 2px solid var(--green); border-radius: 9px; flex-shrink: 0; cursor: pointer; display: grid; place-items: center; color: white; font-weight: 1000; margin-top: 2px; }
+    .check.checked { background: var(--green); }
+    .day-name { font-size: 20px; font-weight: 1000; color: var(--green-dark); }
+    .day-desc { margin: 8px 0 12px; line-height: 1.65; color: #3d554b; }
+    .day-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 14px 0; }
+    .tab { white-space: nowrap; border: 0; background: #eef3ea; color: var(--green-dark); border-radius: 99px; padding: 9px 14px; font-weight: 900; cursor: pointer; }
+    .tab.active { background: var(--green); color: white; }
+
+    input, select, textarea { width: 100%; border: 2px solid var(--border); border-radius: 15px; padding: 14px; font-size: 17px; outline: none; background: white; color: var(--text); }
+    input:focus, select:focus, textarea:focus { border-color: var(--green); }
+
+    .knowledge-item { border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-top: 13px; background: #fff; }
+    .knowledge-meta { color: var(--green); font-weight: 1000; font-size: 14px; margin-bottom: 8px; }
+    .knowledge-title { font-size: 21px; font-weight: 1000; margin-bottom: 8px; }
+    .knowledge-content { line-height: 1.7; color: #3d554b; }
+    .example-box { background: var(--green-light); border-radius: 14px; padding: 13px; margin-top: 12px; font-weight: 800; line-height: 1.6; }
+    .answer { display: none; margin-top: 12px; padding: 12px; border-radius: 13px; background: #fff8c9; color: var(--green-dark); line-height: 1.6; }
+    .answer.show { display: block; }
+
+    .flash-card { min-height: 330px; border-radius: 28px; background: linear-gradient(135deg, #fff 0 65%, #ffe08a 65% 100%); border: 8px solid #f6c95c; box-shadow: var(--shadow); padding: 28px 20px; text-align: center; position: relative; cursor: pointer; }
+    .flash-unit { text-align: left; color: var(--green); font-weight: 1000; }
+    .flash-zh { font-size: 44px; font-weight: 1000; margin: 34px 0 14px; color: var(--green-dark); }
+    .flash-en { font-size: 38px; font-weight: 1000; color: var(--green-dark); }
+    .phonetic { color: var(--green); font-weight: 800; margin: 12px 0; }
+    .sentence { font-size: 19px; line-height: 1.6; margin-top: 20px; font-weight: 800; }
+    .sentence-zh { color: #52685e; margin-top: 8px; line-height: 1.6; }
+    .flash-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+
+    .quiz-top { display: flex; justify-content: space-between; gap: 10px; color: var(--green); font-weight: 1000; margin-bottom: 14px; }
+    .question { font-size: 24px; line-height: 1.5; font-weight: 1000; margin: 18px 0; }
+    .option { width: 100%; text-align: left; border: 2px solid var(--border); background: white; border-radius: 17px; padding: 16px; margin-top: 12px; font-size: 20px; font-weight: 800; cursor: pointer; }
+    .option.correct { border-color: #2f8f58; background: #e8f7ec; }
+    .option.wrong { border-color: var(--red); background: #fdecea; }
+    .feedback { margin-top: 14px; padding: 14px; border-radius: 15px; line-height: 1.65; font-weight: 800; }
+    .feedback.ok { background: #e8f7ec; color: #1d6b3d; }
+    .feedback.no { background: #fdecea; color: var(--red); }
+
+    .wrong-item { border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-top: 13px; background: white; }
+    .wrong-head { display: flex; justify-content: space-between; gap: 10px; color: var(--green); font-weight: 1000; font-size: 14px; }
+    .wrong-question { font-size: 21px; font-weight: 1000; margin: 10px 0; }
+    .wrong-answer { color: var(--red); font-weight: 900; }
+
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,253,246,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); z-index: 10; }
+    .nav-btn { border: 0; background: transparent; color: #7a8c83; font-weight: 900; font-size: 12px; cursor: pointer; padding: 6px 2px; }
+    .nav-btn.active { color: var(--green); }
+    .nav-btn span { display: block; font-size: 21px; margin-bottom: 3px; }
+    .hidden { display: none; }
+
+    @media (max-width: 420px) {
+      .app { padding: 14px 12px 96px; }
+      .hero { padding: 26px 18px; }
+      .row-value { font-size: 17px; }
+      .row-label { font-size: 17px; }
+      .flash-zh { font-size: 38px; }
+      .flash-en { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><div class="logo">📖</div><div>译林四上复习站</div></div>
+      <div class="badge" id="topBadge">01</div>
+    </header>
+
+    <section id="homePage">
+      <div class="hero"><h1>今天复习什么？</h1><div class="underline"></div></div>
+      <div class="card">
+        <div class="today-head">
+          <div><div class="day-title" id="todayDay">第 1 天</div><div class="unit-title" id="todayUnit">Unit 1 Our school subjects</div></div>
+          <div class="done-tag">✓ 已安排</div>
+        </div>
+        <div class="row" onclick="showPage('plan')"><div class="row-label"><div class="row-icon">📚</div>知识点</div><div class="row-value" id="todayKnowledge">询问最喜欢的学科</div></div>
+        <div class="row" onclick="showPage('words')"><div class="row-label"><div class="row-icon">A</div>单词卡</div><div class="row-value">Unit 1 A 栏</div></div>
+        <div class="row" onclick="startQuiz()"><div class="row-label"><div class="row-icon">✓</div>随堂练习</div><div class="row-value">每轮 10 题</div></div>
+      </div>
+      <button class="big-btn" onclick="showPage('plan')">都安排好了</button>
+    </section>
+
+    <section id="planPage" class="hidden">
+      <h1 class="page-title">30 天复习计划</h1>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <strong style="font-size:22px;">完成 <span id="completedCount">0</span>/30 天</strong>
+          <button class="secondary-btn" onclick="startQuiz()">练习今日</button>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="planProgress"></div></div>
+        <p class="muted">勾选是自己打卡。校内做完也可以勾。</p>
+        <div id="planList"></div>
+      </div>
+    </section>
+
+    <section id="knowledgePage" class="hidden">
+      <h1 class="page-title">知识点搜索</h1>
+      <div class="card">
+        <button class="secondary-btn" onclick="startQuiz()">✏️ 综合练习</button>
+        <select id="unitFilter" style="margin-top:14px;"><option value="all">全部单元</option><option value="Unit 1">Unit 1</option></select>
+        <input id="knowledgeSearch" type="search" placeholder="搜索知识点、短语或例句" style="margin-top:12px;" oninput="renderKnowledge()" />
+        <div class="tabs" id="knowledgeTabs">
+          <button class="tab active" data-cat="all" onclick="filterKnowledge('all')">全部</button>
+          <button class="tab" data-cat="句型" onclick="filterKnowledge('句型')">句型</button>
+          <button class="tab" data-cat="语法" onclick="filterKnowledge('语法')">语法</button>
+          <button class="tab" data-cat="搭配" onclick="filterKnowledge('搭配')">搭配</button>
+          <button class="tab" data-cat="词汇" onclick="filterKnowledge('词汇')">词汇</button>
+        </div>
+        <div id="knowledgeList"></div>
+      </div>
+    </section>
+
+    <section id="wordsPage" class="hidden">
+      <h1 class="page-title">复习英语<br />少不了背单词</h1>
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" data-word-filter="all" onclick="setWordFilter('all')">全单元</button>
+          <button class="tab" data-word-filter="A" onclick="setWordFilter('A')">A 栏</button>
+          <button class="tab" data-word-filter="B" onclick="setWordFilter('B')">B 栏</button>
+          <button class="tab" data-word-mode="en-zh" onclick="setWordMode('en-zh')">英→中</button>
+          <button class="tab" data-word-mode="zh-en" onclick="setWordMode('zh-en')">中→英</button>
+        </div>
+        <div class="flash-card" onclick="flipCard()">
+          <div class="flash-unit"><span id="cardUnit">UNIT 1</span><span style="float:right;color:#6d8178;">还剩 <span id="cardLeft">0</span></span></div>
+          <div id="cardMain" class="flash-zh">中文</div>
+          <div id="cardSub" class="flash-en">English</div>
+          <div id="cardPhonetic" class="phonetic"></div>
+          <div id="cardSentence" class="sentence"></div>
+          <div id="cardSentenceZh" class="sentence-zh"></div>
+          <div class="muted" style="margin-top:16px;">点卡片可翻面</div>
+        </div>
+        <div class="flash-actions">
+          <button class="ghost-btn" onclick="speakCurrentWord()">🔊 发音</button>
+          <button class="ghost-btn" onclick="flipCard()">再看一次</button>
+          <button class="secondary-btn" onclick="markKnown()">认识</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="quizPage" class="hidden">
+      <h1 class="page-title">随堂练习</h1>
+      <div class="card">
+        <div class="quiz-top"><span id="quizIndex">1/10</span><span id="quizScore">第 1 轮 · 答对 0 题</span></div>
+        <div class="progress-wrap"><div class="progress-bar" id="quizProgress"></div></div>
+        <div id="quizBody"></div>
+      </div>
+    </section>
+
+    <section id="wrongPage" class="hidden">
+      <h1 class="page-title">自动错题本</h1>
+      <div class="card">
+        <p class="muted">做错的题自动收录，连续答对 2 次后移到“已掌握”。</p>
+        <button class="secondary-btn" onclick="practiceWrong()">↻ 重练这组题</button>
+        <div class="tabs">
+          <button class="tab active" data-wrong-tab="pending" onclick="setWrongTab('pending')">待复习 <span id="pendingCount">0</span></button>
+          <button class="tab" data-wrong-tab="mastered" onclick="setWrongTab('mastered')">已掌握 <span id="masteredCount">0</span></button>
+        </div>
+        <select id="wrongUnitFilter" onchange="renderWrongBook()"><option value="all">全部单元</option><option value="Unit 1">Unit 1</option></select>
+        <div id="wrongList"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showPage('home')"><span>🏠</span>首页</button>
+    <button class="nav-btn" onclick="showPage('plan')"><span>📅</span>计划</button>
+    <button class="nav-btn" onclick="showPage('knowledge')"><span>📚</span>知识点</button>
+    <button class="nav-btn" onclick="showPage('words')"><span>🔤</span>单词卡</button>
+    <button class="nav-btn" onclick="showPage('wrong')"><span>📝</span>错题本</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "yilinGrade4ReviewV1";
+
+    const words = [
+      { unit: "Unit 1", column: "A", en: "subject", zh: "学科", pos: "名词", phonetic: "/ˈsʌbdʒɪkt/", sentence: "What subject do you like best?", sentenceZh: "你最喜欢什么学科？" },
+      { unit: "Unit 1", column: "A", en: "Chinese", zh: "语文；汉语", pos: "名词", phonetic: "/ˌtʃaɪˈniːz/", sentence: "I like Chinese.", sentenceZh: "我喜欢语文。" },
+      { unit: "Unit 1", column: "A", en: "English", zh: "英语", pos: "名词", phonetic: "/ˈɪŋɡlɪʃ/", sentence: "English is my favourite subject.", sentenceZh: "英语是我最喜欢的学科。" },
+      { unit: "Unit 1", column: "A", en: "Maths", zh: "数学", pos: "名词", phonetic: "/mæθs/", sentence: "I have Maths today.", sentenceZh: "我今天有数学课。" },
+      { unit: "Unit 1", column: "A", en: "PE", zh: "体育", pos: "名词", phonetic: "/ˌpiː ˈiː/", sentence: "It’s time for PE.", sentenceZh: "该上体育课了。" },
+      { unit: "Unit 1", column: "A", en: "Art", zh: "美术", pos: "名词", phonetic: "/ɑːt/", sentence: "We have Art on Monday.", sentenceZh: "我们星期一有美术课。" },
+      { unit: "Unit 1", column: "A", en: "Science", zh: "科学", pos: "名词", phonetic: "/ˈsaɪəns/", sentence: "I like Science.", sentenceZh: "我喜欢科学。" },
+      { unit: "Unit 1", column: "A", en: "Music", zh: "音乐", pos: "名词", phonetic: "/ˈmjuːzɪk/", sentence: "We have Music today.", sentenceZh: "我们今天有音乐课。" },
+      { unit: "Unit 1", column: "B", en: "IT", zh: "信息科技", pos: "名词", phonetic: "/ˌaɪ ˈtiː/", sentence: "I have IT on Tuesday.", sentenceZh: "我星期二有信息科技课。" },
+      { unit: "Unit 1", column: "B", en: "Labour", zh: "劳动", pos: "名词", phonetic: "/ˈleɪbə(r)/", sentence: "We have Labour class.", sentenceZh: "我们有劳动课。" },
+      { unit: "Unit 1", column: "B", en: "best", zh: "最", pos: "副词", phonetic: "/best/", sentence: "I like English best.", sentenceZh: "我最喜欢英语。" },
+      { unit: "Unit 1", column: "B", en: "also", zh: "也", pos: "副词", phonetic: "/ˈɔːlsəʊ/", sentence: "I also like Music.", sentenceZh: "我也喜欢音乐。" },
+      { unit: "Unit 1", column: "B", en: "interesting", zh: "有趣的", pos: "形容词", phonetic: "/ˈɪntrəstɪŋ/", sentence: "Science is interesting.", sentenceZh: "科学很有趣。" },
+      { unit: "Unit 1", column: "B", en: "story", zh: "故事", pos: "名词", phonetic: "/ˈstɔːri/", sentence: "I read a story in English class.", sentenceZh: "我在英语课上读故事。" },
+      { unit: "Unit 1", column: "B", en: "read", zh: "读；阅读", pos: "动词", phonetic: "/riːd/", sentence: "I read English every day.", sentenceZh: "我每天读英语。" }
+    ];
+
+    const knowledge = [
+      { unit: "Unit 1", category: "句型", title: "询问最喜欢的学科", content: "What subject do you like best? 你最喜欢什么学科？回答：I like English best.", example: "—What subject do you like best? —I like Maths best.", answer: "Maths", explain: "like...best 表示“最喜欢……”。" },
+      { unit: "Unit 1", category: "句型", title: "favourite 的用法", content: "What’s your favourite subject? 你最喜欢的学科是什么？回答：My favourite subject is English.", example: "My favourite subject ____ English.", answer: "is", explain: "主语是单数，be 动词用 is。" },
+      { unit: "Unit 1", category: "句型", title: "询问今天的课程", content: "What lessons do you have today? 你今天有什么课？回答：I have Chinese and Maths.", example: "I have Chinese ____ Maths today.", answer: "and", explain: "and 用来连接两个并列的学科。" },
+      { unit: "Unit 1", category: "搭配", title: "It’s time for…", content: "It’s time for + 名词，表示“该做某事了”。例如：It’s time for PE.", example: "It’s time ____ PE.", answer: "for", explain: "for 后面接名词；接动词时常用 It’s time to do sth." },
+      { unit: "Unit 1", category: "词汇", title: "subject 和 lesson 的区别", content: "subject 指“学科”，如 English、Maths；lesson 指“一节课”，如 an English lesson。", example: "English is my favourite ____.", answer: "subject", explain: "English 是一门学科，所以用 subject。" },
+      { unit: "Unit 1", category: "语法", title: "学科名称首字母大写", content: "Chinese、English、Maths、PE、Art、Science、Music 等学科名称首字母要大写。", example: "I have ____ (english) today.", answer: "English", explain: "学科名称属于专有名词，首字母大写。" }
+    ];
+
+    const quizBank = [
+      { type: "choice", question: "—What subject do you like best? —I like ____ best.", options: ["English", "english", "an English"], answer: "English", explain: "学科名称首字母要大写。" },
+      { type: "choice", question: "My favourite subject ____ Maths.", options: ["am", "is", "are"], answer: "is", explain: "主语是单数，用 is。" },
+      { type: "choice", question: "What lessons do you have ____ Monday?", options: ["in", "on", "at"], answer: "on", explain: "星期前用 on。" },
+      { type: "choice", question: "It’s time ____ PE.", options: ["to", "for", "at"], answer: "for", explain: "It’s time for + 名词。" },
+      { type: "choice", question: "I have Chinese ____ Maths today.", options: ["and", "or", "but"], answer: "and", explain: "and 表示“和”。" },
+      { type: "spell", question: "请写出英文单词：学科", answer: "subject", explain: "subject 表示“学科”。" },
+      { type: "spell", question: "请写出英文单词：语文", answer: "Chinese", explain: "Chinese 首字母大写。" },
+      { type: "spell", question: "请写出英文单词：数学", answer: "Maths", explain: "Maths 首字母大写。" },
+      { type: "sentence", question: "连词成句：favourite, my, English, is, subject (.)", answer: "My favourite subject is English.", explain: "主语是 My favourite subject，后接 is English。" },
+      { type: "sentence", question: "补全句子：What subject do you like ____?", answer: "best", explain: "like...best 表示“最喜欢……”。" }
+    ];
+
+    const plan = [
+      { day: 1, title: "起点小测", desc: "完成 10 道基础题，认识 Unit 1 单词。", knowledge: "无", words: "Unit 1 A 栏" },
+      { day: 2, title: "询问最喜欢的学科", desc: "学习 What subject do you like best? 完成知识点、词卡和练习。", knowledge: "What subject do you like best?", words: "Unit 1 A 栏" },
+      { day: 3, title: "favourite 的用法", desc: "学习 What’s your favourite subject? 完成词卡和练习。", knowledge: "favourite 的用法", words: "Unit 1 A 栏" },
+      { day: 4, title: "课程安排", desc: "学习 What lessons do you have today? 完成课程表达练习。", knowledge: "询问今天的课程", words: "Unit 1 A、B 栏" },
+      { day: 5, title: "It’s time for…", desc: "学习“该上什么课了”的表达。", knowledge: "It’s time for…", words: "Unit 1 A、B 栏" },
+      { day: 6, title: "subject 与 lesson", desc: "区分学科和一节课，完成辨析题。", knowledge: "subject 和 lesson 的区别", words: "Unit 1 B 栏" },
+      { day: 7, title: "学科名称大写", desc: "掌握学科名称首字母大写规则。", knowledge: "学科名称首字母大写", words: "全单元" },
+      { day: 8, title: "Unit 1 句型综合", desc: "复习询问喜好、课程和时间的句型。", knowledge: "Unit 1 句型综合", words: "全单元" },
+      { day: 9, title: "简短对话", desc: "练习询问课程与喜好的对话。", knowledge: "对话练习", words: "全单元" },
+      { day: 10, title: "Unit 1 阶段小测", desc: "完成综合练习，整理错题。", knowledge: "综合运用", words: "全单元" },
+      { day: 11, title: "错题重练", desc: "重练待复习错题，连续答对两次后掌握。", knowledge: "错题复习", words: "错词" },
+      { day: 12, title: "Unit 2 单词预习", desc: "预习 My day 的日常活动单词。", knowledge: "时间表达", words: "Unit 2 A 栏" },
+      { day: 13, title: "Unit 2 日常活动", desc: "学习 get up、have breakfast 等短语。", knowledge: "日常活动", words: "Unit 2 A 栏" },
+      { day: 14, title: "Unit 2 时间句型", desc: "学习 What time do you…?", knowledge: "询问时间", words: "Unit 2 A、B 栏" },
+      { day: 15, title: "Unit 2 一般现在时", desc: "初步学习第三人称单数。", knowledge: "一般现在时", words: "Unit 2 B 栏" },
+      { day: 16, title: "Unit 2 对话练习", desc: "谈论一天的安排。", knowledge: "对话练习", words: "全单元" },
+      { day: 17, title: "Unit 2 阶段小测", desc: "完成综合练习并整理错题。", knowledge: "综合运用", words: "全单元" },
+      { day: 18, title: "Unit 1—2 错题复习", desc: "重练前两个单元的错题。", knowledge: "错题复习", words: "错词" },
+      { day: 19, title: "Unit 3 单词预习", desc: "预习 My week 的星期和课程单词。", knowledge: "星期表达", words: "Unit 3 A 栏" },
+      { day: 20, title: "Unit 3 星期表达", desc: "学习 on Monday 等时间搭配。", knowledge: "星期表达", words: "Unit 3 A 栏" },
+      { day: 21, title: "Unit 3 课程安排", desc: "学习 What do you have on…?", knowledge: "询问星期课程", words: "Unit 3 A、B 栏" },
+      { day: 22, title: "Unit 3 一般现在时", desc: "复习主语与动词变化。", knowledge: "一般现在时", words: "Unit 3 B 栏" },
+      { day: 23, title: "Unit 3 对话与阅读", desc: "谈论一周课程安排。", knowledge: "对话与阅读", words: "全单元" },
+      { day: 24, title: "Unit 3 阶段小测", desc: "完成综合练习并整理错题。", knowledge: "综合运用", words: "全单元" },
+      { day: 25, title: "前 3 单元单词闯关", desc: "进行单词拼写和认读练习。", knowledge: "单词拼写", words: "前 3 单元" },
+      { day: 26, title: "前 3 单元句型闯关", desc: "进行句型转换和补全句子练习。", knowledge: "句型转换", words: "前 3 单元" },
+      { day: 27, title: "错题本专项练习", desc: "集中重练待复习错题。", knowledge: "错题复习", words: "错词" },
+      { day: 28, title: "综合阅读训练", desc: "阅读课程、时间和星期相关短文。", knowledge: "阅读理解", words: "前 3 单元" },
+      { day: 29, title: "综合写作训练", desc: "写一篇 My timetable 小短文。", knowledge: "写作", words: "前 3 单元" },
+      { day: 30, title: "阶段总测", desc: "完成综合检测，查看掌握情况。", knowledge: "综合检测", words: "前 3 单元" }
+    ];
+
+    let state = loadState();
+    let currentPage = "home";
+    let currentWordFilter = "all";
+    let currentWordMode = "en-zh";
+    let currentCardIndex = 0;
+    let cardFlipped = false;
+    let currentKnowledgeCat = "all";
+    let currentWrongTab = "pending";
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizMode = "normal";
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && saved.checkedDays && saved.wrongBook) return saved;
+      } catch (e) {}
+      return { checkedDays: {}, wrongBook: {}, knownWords: [] };
+    }
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function showPage(page) {
+      currentPage = page;
+      document.querySelectorAll("section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(page + "Page").classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("onclick").includes(`'${page}'`));
+      });
+      const badgeMap = { home: "01", plan: "01", knowledge: "02", words: "03", quiz: "04", wrong: "04" };
+      document.getElementById("topBadge").textContent = badgeMap[page] || "01";
+      if (page === "plan") renderPlan();
+      if (page === "knowledge") renderKnowledge();
+      if (page === "words") renderWords();
+      if (page === "wrong") renderWrongBook();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getTodayDay() {
+      const checked = Object.keys(state.checkedDays).map(Number).sort((a, b) => a - b);
+      if (!checked.length) return 1;
+      return Math.min(30, checked[checked.length - 1] + 1);
+    }
+
+    function renderHome() {
+      const day = getTodayDay();
+      const item = plan[day - 1];
+      document.getElementById("todayDay").textContent = `第 ${day} 天`;
+      document.getElementById("todayUnit").textContent = `Unit 1 · ${item.title}`;
+      document.getElementById("todayKnowledge").textContent = item.knowledge;
+    }
+
+    function renderPlan() {
+      const completed = Object.values(state.checkedDays).filter(Boolean).length;
+      document.getElementById("completedCount").textContent = completed;
+      document.getElementById("planProgress").style.width = `${completed / 30 * 100}%`;
+      document.getElementById("planList").innerHTML = plan.map(item => {
+        const checked = !!state.checkedDays[item.day];
+        return `<div class="day-item"><div class="day-main"><div class="check ${checked ? "checked" : ""}" onclick="toggleDay(${item.day})">${checked ? "✓" : ""}</div><div style="flex:1;"><div class="day-name">DAY ${item.day} ${item.title}</div><div class="day-desc">${item.desc}</div><div class="day-actions"><button class="ghost-btn" onclick="showPage('knowledge')">知识点</button><button class="ghost-btn" onclick="showPage('words')">词卡</button><button class="secondary-btn" onclick="startQuiz()">开始练习</button></div></div></div></div>`;
+      }).join("");
+    }
+
+    function toggleDay(day) {
+      state.checkedDays[day] = !state.checkedDays[day];
+      saveState(); renderPlan(); renderHome();
+    }
+
+    function filterKnowledge(cat) {
+      currentKnowledgeCat = cat;
+      document.querySelectorAll("#knowledgeTabs .tab").forEach(btn => btn.classList.toggle("active", btn.dataset.cat === cat));
+      renderKnowledge();
+    }
+
+    function renderKnowledge() {
+      const keyword = document.getElementById("knowledgeSearch").value.trim().toLowerCase();
+      const unit = document.getElementById("unitFilter").value;
+      const result = knowledge.filter(item => {
+        const matchCat = currentKnowledgeCat === "all" || item.category === currentKnowledgeCat;
+        const matchUnit = unit === "all" || item.unit === unit;
+        const text = `${item.title} ${item.content} ${item.example} ${item.answer} ${item.explain}`.toLowerCase();
+        return matchCat && matchUnit && (!keyword || text.includes(keyword));
+      });
+      document.getElementById("knowledgeList").innerHTML = result.length ? result.map(item => `<div class="knowledge-item"><div class="knowledge-meta">${item.unit} · ${item.category}</div><div class="knowledge-title">${item.title}</div><div class="knowledge-content">${item.content}</div><div class="example-box">例题：${item.example}</div><button class="ghost-btn" style="margin-top:12px;" onclick="toggleAnswer(this)">▶ 查看答案与讲解</button><div class="answer"><strong>答案：</strong>${item.answer}<br /><strong>讲解：</strong>${item.explain}</div></div>`).join("") : `<p class="muted">没有找到相关知识点，换个关键词试试。</p>`;
+    }
+
+    function toggleAnswer(btn) {
+      const answer = btn.nextElementSibling;
+      answer.classList.toggle("show");
+      btn.textContent = answer.classList.contains("show") ? "▼ 收起答案" : "▶ 查看答案与讲解";
+    }
+
+    function setWordFilter(filter) {
+      currentWordFilter = filter; currentCardIndex = 0; cardFlipped = false;
+      document.querySelectorAll("[data-word-filter]").forEach(btn => btn.classList.toggle("active", btn.dataset.wordFilter === filter));
+      renderWords();
+    }
+
+    function setWordMode(mode) {
+      currentWordMode = mode; cardFlipped = false;
+      document.querySelectorAll("[data-word-mode]").forEach(btn => btn.classList.toggle("active", btn.dataset.wordMode === mode));
+      renderWords();
+    }
+
+    function getFilteredWords() { return words.filter(w => currentWordFilter === "all" || w.column === currentWordFilter); }
+
+    function renderWords() {
+      const list = getFilteredWords();
+      if (!list.length) return;
+      if (currentCardIndex >= list.length) currentCardIndex = 0;
+      const w = list[currentCardIndex];
+      document.getElementById("cardUnit").textContent = w.unit.toUpperCase();
+      document.getElementById("cardLeft").textContent = list.length - currentCardIndex - 1;
+      const main = document.getElementById("cardMain"), sub = document.getElementById("cardSub"), phonetic = document.getElementById("cardPhonetic"), sentence = document.getElementById("cardSentence"), sentenceZh = document.getElementById("cardSentenceZh");
+      if (!cardFlipped) {
+        if (currentWordMode === "en-zh") { main.textContent = w.zh; sub.textContent = w.en; }
+        else { main.textContent = w.en; sub.textContent = w.zh; }
+        phonetic.textContent = w.pos + " " + w.phonetic;
+        sentence.textContent = ""; sentenceZh.textContent = "";
+      } else {
+        main.textContent = w.en; sub.textContent = w.zh;
+        phonetic.textContent = w.pos + " " + w.phonetic;
+        sentence.textContent = w.sentence; sentenceZh.textContent = w.sentenceZh;
+      }
+    }
+
+    function flipCard() { cardFlipped = !cardFlipped; renderWords(); }
+
+    function speakCurrentWord() {
+      const list = getFilteredWords(); const w = list[currentCardIndex];
+      if (!w || !window.speechSynthesis) return;
+      const utterance = new SpeechSynthesisUtterance(w.en);
+      utterance.lang = "en-US"; utterance.rate = 0.85;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance);
+    }
+
+    function markKnown() {
+      const list = getFilteredWords(); const w = list[currentCardIndex];
+      if (!w) return;
+      if (!state.knownWords.includes(w.en)) state.knownWords.push(w.en);
+      saveState(); currentCardIndex++; cardFlipped = false; renderWords();
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(customQuestions = null, mode = "normal") {
+      quizMode = mode;
+      quizQuestions = customQuestions ? shuffle(customQuestions) : shuffle(quizBank).slice(0, 10);
+      quizIndex = 0; quizScore = 0;
+      showPage("quiz"); renderQuiz();
+    }
+
+    function renderQuiz() {
+      const q = quizQuestions[quizIndex];
+      if (!q) {
+        document.getElementById("quizBody").innerHTML = `<h2 style="font-size:28px;color:var(--green-dark);">本轮完成！</h2><p class="muted">答对 ${quizScore}/${quizQuestions.length} 题。错题已自动进入错题本。</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;"><button class="secondary-btn" onclick="startQuiz()">再来一轮</button><button class="ghost-btn" onclick="showPage('wrong')">查看错题本</button></div>`;
+        return;
+      }
+      document.getElementById("quizIndex").textContent = `${quizIndex + 1}/${quizQuestions.length}`;
+      document.getElementById("quizScore").textContent = `第 1 轮 · 答对 ${quizScore} 题`;
+      document.getElementById("quizProgress").style.width = `${quizIndex / quizQuestions.length * 100}%`;
+      let body = `<div class="quiz-top"><span>${q.unit || "Unit 1"} · ${q.type === "choice" ? "选择" : q.type === "spell" ? "拼写" : "句子"}</span></div><div class="question">${q.question}</div>`;
+      if (q.type === "choice") {
+        body += q.options.map((opt, i) => `<button class="option" onclick="answerChoice('${opt.replace(/'/g, "\\'")}', this)"><strong>${String.fromCharCode(65 + i)}</strong>　${opt}</button>`).join("");
+      } else {
+        body += `<input id="answerInput" type="text" placeholder="输入答案" /><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"><button class="ghost-btn" onclick="speakAnswer()">🔊 听发音</button><button class="secondary-btn" onclick="checkTextAnswer()">检查</button></div>`;
+      }
+      body += `<div id="feedback"></div>`;
+      document.getElementById("quizBody").innerHTML = body;
+      const input = document.getElementById("answerInput");
+      if (input) input.focus();
+    }
+
+    function normalizeAnswer(text) { return text.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.,!?]/g, ""); }
+
+    function answerChoice(selected, btn) {
+      const q = quizQuestions[quizIndex];
+      const correct = normalizeAnswer(selected) === normalizeAnswer(q.answer);
+      document.querySelectorAll(".option").forEach(el => {
+        el.disabled = true;
+        if (el.textContent.includes(q.answer)) el.classList.add("correct");
+      });
+      if (!correct) btn.classList.add("wrong");
+      finishQuestion(correct, q, selected);
+    }
+
+    function checkTextAnswer() {
+      const q = quizQuestions[quizIndex];
+      const input = document.getElementById("answerInput");
+      const userAnswer = input.value;
+      const correct = normalizeAnswer(userAnswer) === normalizeAnswer(q.answer);
+      input.disabled = true;
+      finishQuestion(correct, q, userAnswer);
+    }
+
+    function speakAnswer() {
+      const q = quizQuestions[quizIndex];
+      if (!window.speechSynthesis) return;
+      const utterance = new SpeechSynthesisUtterance(q.answer);
+      utterance.lang = "en-US";
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance);
+    }
+
+    function finishQuestion(correct, q, userAnswer) {
+      if (correct) quizScore++;
+      else addWrongQuestion(q, userAnswer);
+      if (quizMode === "wrong") updateWrongMasteryIfNeeded(q, correct);
+      const feedback = document.getElementById("feedback");
+      feedback.innerHTML = `<div class="feedback ${correct ? "ok" : "no"}">${correct ? "回答正确！" : "再想一想。"}<br /><strong>答案：</strong>${q.answer}<br /><strong>讲解：</strong>${q.explain || ""}</div><button class="big-btn" style="margin-top:14px;" onclick="nextQuestion()">${quizIndex + 1 >= quizQuestions.length ? "查看结果" : "下一题"}</button>`;
+    }
+
+    function nextQuestion() { quizIndex++; renderQuiz(); }
+
+    function addWrongQuestion(q, userAnswer) {
+      const id = q.question;
+      const old = state.wrongBook[id] || { question: q.question, answer: q.answer, explain: q.explain || "", type: q.type, unit: q.unit || "Unit 1", wrongCount: 0, correctStreak: 0, status: "pending", lastWrong: userAnswer || "" };
+      old.wrongCount++; old.correctStreak = 0; old.status = "pending"; old.lastWrong = userAnswer || "";
+      state.wrongBook[id] = old; saveState();
+    }
+
+    function setWrongTab(tab) {
+      currentWrongTab = tab;
+      document.querySelectorAll("[data-wrong-tab]").forEach(btn => btn.classList.toggle("active", btn.dataset.wrongTab === tab));
+      renderWrongBook();
+    }
+
+    function renderWrongBook() {
+      const unit = document.getElementById("wrongUnitFilter").value;
+      const items = Object.values(state.wrongBook).filter(item => item.status === currentWrongTab && (unit === "all" || item.unit === unit));
+      const pending = Object.values(state.wrongBook).filter(x => x.status === "pending").length;
+      const mastered = Object.values(state.wrongBook).filter(x => x.status === "mastered").length;
+      document.getElementById("pendingCount").textContent = pending;
+      document.getElementById("masteredCount").textContent = mastered;
+      document.getElementById("wrongList").innerHTML = items.length ? items.map(item => `<div class="wrong-item"><div class="wrong-head"><span>${item.unit} · ${item.type}</span><span>错 ${item.wrongCount} 次 · 连对 ${item.correctStreak}/2</span></div><div class="wrong-question">${item.question}</div><div>上次错答：<span class="wrong-answer">${item.lastWrong || "未填写"}</span></div><button class="ghost-btn" style="margin-top:12px;" onclick="toggleAnswer(this)">▶ 查看答案与讲解</button><div class="answer"><strong>答案：</strong>${item.answer}<br /><strong>讲解：</strong>${item.explain}</div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;"><button class="ghost-btn" onclick="moveWrongBack('${encodeURIComponent(item.question)}')">移回待复习</button><button class="secondary-btn" onclick="redoWrong('${encodeURIComponent(item.question)}')">重做</button></div></div>`).join("") : `<p class="muted">这里暂时没有题目。</p>`;
+    }
+
+    function moveWrongBack(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      if (!state.wrongBook[id]) return;
+      state.wrongBook[id].status = "pending"; state.wrongBook[id].correctStreak = 0;
+      saveState(); renderWrongBook();
+    }
+
+    function redoWrong(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      const item = state.wrongBook[id];
+      if (!item) return;
+      startQuiz([{ type: item.type, question: item.question, answer: item.answer, explain: item.explain, unit: item.unit }], "wrong");
+    }
+
+    function practiceWrong() {
+      const unit = document.getElementById("wrongUnitFilter").value;
+      const pending = Object.values(state.wrongBook).filter(item => item.status === "pending" && (unit === "all" || item.unit === unit));
+      if (!pending.length) { alert("暂无待复习错题。"); return; }
+      startQuiz(pending.map(item => ({ type: item.type, question: item.question, answer: item.answer, explain: item.explain, unit: item.unit })), "wrong");
+    }
+
+    function updateWrongMasteryIfNeeded(q, correct) {
+      const item = state.wrongBook[q.question];
+      if (!item) return;
+      if (correct) {
+        item.correctStreak++;
+        if (item.correctStreak >= 2) item.status = "mastered";
+      } else {
+        item.correctStreak = 0; item.status = "pending";
+      }
+      saveState();
+    }
+
+    renderHome();
+    showPage("home");
+  </script>
+</body>
+</html>
